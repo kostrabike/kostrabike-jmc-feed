@@ -24,6 +24,8 @@ jobs:
       - name: Ulozenie feedu
         run: |
           git config user.name "KostraBike Bot"
-          git config user.email "bot@kostrabike.sk"
+          git config user.email "bot@kostrabike.local"
           git add docs/clean_feed.xml
-          git diff --staged --quiet || (git commit -m "Automaticka aktualizacia feedu" && git push)
+          git commit -m "Automaticka aktualizacia feedu" || echo "Ziadne zmeny"
+          git pull --rebase origin main
+          git push
