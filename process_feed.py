@@ -6,6 +6,7 @@ import xml.etree.ElementTree as ET
 # ====== NASTAVENIE ======
 SOURCE_FEED_URL = "https://www.jmctrading.sk/inet/xml/zbozi.xml"
 OUTPUT_FILE = "docs/clean_feed.xml"
+BRAND_FILTER = "rozzo"  # nechá iba produkty, ktoré majú toto slovo v CATEGORYTEXT
 # ========================
 
 # Český názov vo feede -> slovenský názov parametra
@@ -104,12 +105,35 @@ def build_html(name, params, filters):
             f"<table style='width:100%;border-collapse:collapse;'><tbody>{rows}</tbody></table>")
 
 
+def filter_brand(root, brand):
+    """Odstráni všetky SHOPITEM, ktoré nemajú značku v CATEGORYTEXT."""
+    removed = 0
+    for parent in list(root.iter()):
+        for item in list(parent.findall("SHOPITEM")):
+            category = (item.findtext("CATEGORYTEXT") or "").lower()
+            if brand.lower() not in category:
+                parent.remove(item)
+                removed += 1
+    return removed
+
+
 def main():
     req = urllib.request.Request(SOURCE_FEED_URL, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=60) as r:
         data = r.read()
 
     root = ET.fromstring(data)
+
+    # --- FILTER: iba značka z BRAND_FILTER ---
+    total_before = len(list(root.iter("SHOPITEM")))
+    removed = filter_brand(root, BRAND_FILTER)
+    total_after = len(list(root.iter("SHOPITEM")))
+    print(f"Filter '{BRAND_FILTER}': {total_before} -> {total_after} produktov (odstránených {removed})")
+
+    # poistka: prázdny feed radšej nepublikuj, nech workflow spadne a ostane posledný funkčný feed
+    if total_after == 0:
+        raise SystemExit(f"Po filtri '{BRAND_FILTER}' nezostal žiadny produkt, feed sa neprepíše.")
+
     done = skipped = 0
 
     for item in root.iter("SHOPITEM"):
