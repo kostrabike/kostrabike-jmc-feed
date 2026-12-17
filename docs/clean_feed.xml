@@ -3834,7 +3834,7 @@ Přední nebo zadní.</DESCRIPTION>
     <PRICE_VAT>799.00</PRICE_VAT>
     <VAT>23</VAT>
     <CATEGORYTEXT>ROZZO | Horská kola | Horská kola s pevným rámem | Hliníková | 29" pánská</CATEGORYTEXT>
-    <DELIVERY_DATE>0</DELIVERY_DATE>
+    <DELIVERY_DATE>-1</DELIVERY_DATE>
     <ITEMGROUP_ID>11993</ITEMGROUP_ID>
     <PARAM>
       <PARAM_NAME>Rám</PARAM_NAME>
